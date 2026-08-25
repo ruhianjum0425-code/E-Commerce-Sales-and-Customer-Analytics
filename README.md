@@ -2,8 +2,11 @@
 
 **A full-funnel analysis of sales performance, customer behavior, and retention for a mid-size online retailer — from raw transactional data to actionable business recommendations.**
 
-Author: **RuhiAnjum** . Tool:Python, Pandas, Numpy, Power BI, Jupyter Notebook, Git & Github
+Author: **RuhiAnjum**  Tool:Python, Pandas, Numpy, Power BI, Jupyter Notebook, Git & Github
+
+
 Data:E-Commerce_Sales.CSV (12k rows)
+
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue) ![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458) ![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-11557c) ![Status](https://img.shields.io/badge/Status-Complete-success)
 
