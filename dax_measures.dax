@@ -1,0 +1,153 @@
+// ============================================================
+// dax_measures.dax
+// Complete DAX measure library for the E-Commerce Sales &
+// Customer Analytics dashboard.
+//
+// HOW TO USE:
+// In Power BI Desktop, create a new table called "_Measures"
+// (Modeling > New Table > name it "_Measures", it can stay empty)
+// then add each measure below to it via Modeling > New Measure.
+// Keeping measures in a dedicated table (instead of scattered
+// across Fact_Sales) is a standard best practice — it keeps the
+// field list organized and signals these are calculations, not data.
+//
+// Assumes the star schema in build_star_schema.py:
+//   Fact_Sales[Sales], Fact_Sales[Profit], Fact_Sales[Quantity],
+//   Fact_Sales[Discount], Fact_Sales[OrderID], Fact_Sales[CustomerID]
+//   Dim_Date[Date], Dim_Date[Year], Dim_Customer[CustomerID]
+// ============================================================
+
+
+// ------------------------------------------------------------
+// 1. CORE KPI MEASURES
+// ------------------------------------------------------------
+
+Total Sales =
+SUM ( Fact_Sales[Sales] )
+
+Total Profit =
+SUM ( Fact_Sales[Profit] )
+
+Total Orders =
+DISTINCTCOUNT ( Fact_Sales[OrderID] )
+
+Total Units Sold =
+SUM ( Fact_Sales[Quantity] )
+
+Total Customers =
+DISTINCTCOUNT ( Fact_Sales[CustomerID] )
+
+Profit Margin % =
+DIVIDE ( [Total Profit], [Total Sales], 0 )
+
+Average Order Value =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+Average Discount % =
+AVERAGE ( Fact_Sales[Discount] )
+
+
+// ------------------------------------------------------------
+// 2. TIME INTELLIGENCE
+// Requires Dim_Date marked as the model's official "Date Table"
+// (Modeling ribbon > Mark as Date Table > select Dim_Date[Date])
+// ------------------------------------------------------------
+
+Sales LY =                                     // Sales, same period last year
+CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )
+
+Sales YoY % =                                  // Year-over-year growth
+DIVIDE ( [Total Sales] - [Sales LY], [Sales LY], 0 )
+
+Sales MTD =                                    // Month-to-date sales
+TOTALMTD ( [Total Sales], Dim_Date[Date] )
+
+Sales YTD =                                    // Year-to-date sales
+TOTALYTD ( [Total Sales], Dim_Date[Date] )
+
+Sales Prior Month =
+CALCULATE ( [Total Sales], DATEADD ( Dim_Date[Date], -1, MONTH ) )
+
+Sales MoM % =                                  // Month-over-month growth
+DIVIDE ( [Total Sales] - [Sales Prior Month], [Sales Prior Month], 0 )
+
+Rolling 3-Month Sales =                        // Smooths out month-to-month noise
+CALCULATE (
+    [Total Sales],
+    DATESINPERIOD ( Dim_Date[Date], MAX ( Dim_Date[Date] ), -3, MONTH )
+)
+
+
+// ------------------------------------------------------------
+// 3. CUSTOMER ANALYSIS MEASURES
+// ------------------------------------------------------------
+
+Orders Per Customer =
+DIVIDE ( [Total Orders], [Total Customers], 0 )
+
+Repeat Customers =                             // Customers with more than 1 order
+VAR CustomerOrderCounts =
+    ADDCOLUMNS (
+        VALUES ( Fact_Sales[CustomerID] ),
+        "OrderCount", CALCULATE ( DISTINCTCOUNT ( Fact_Sales[OrderID] ) )
+    )
+RETURN
+    COUNTROWS ( FILTER ( CustomerOrderCounts, [OrderCount] > 1 ) )
+
+Repeat Customer Rate % =
+DIVIDE ( [Repeat Customers], [Total Customers], 0 )
+
+Customer Lifetime Value =                      // Avg total spend per customer
+DIVIDE ( [Total Sales], [Total Customers], 0 )
+
+New Customers =                                // Customers whose first-ever order
+                                                 // falls inside the current filter context
+VAR FirstOrderDates =
+    ADDCOLUMNS (
+        VALUES ( Fact_Sales[CustomerID] ),
+        "FirstOrder", CALCULATE ( MIN ( Dim_Date[Date] ) )   // pulled via the
+    )                                                         // Fact_Sales -> Dim_Date relationship
+RETURN
+    COUNTROWS (
+        FILTER (
+            FirstOrderDates,
+            [FirstOrder] >= MIN ( Dim_Date[Date] ) && [FirstOrder] <= MAX ( Dim_Date[Date] )
+        )
+    )
+
+
+// ------------------------------------------------------------
+// 4. PRODUCT / CATEGORY RANKING MEASURES
+// (used to power dynamic "Top N" visuals and rank columns)
+// ------------------------------------------------------------
+
+Product Sales Rank =
+RANKX ( ALL ( Dim_Product[Product] ), [Total Sales], , DESC )
+
+Category Sales Rank =
+RANKX ( ALL ( Dim_Product[Category] ), [Total Sales], , DESC )
+
+% of Total Sales =                             // Each product/category's share of the whole
+DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], ALL ( Dim_Product ) ), 0 )
+
+
+// ------------------------------------------------------------
+// 5. DISCOUNT & MARGIN IMPACT MEASURES
+// ------------------------------------------------------------
+
+Gross Sales (Pre-Discount) =
+SUMX ( Fact_Sales, Fact_Sales[Price] * Fact_Sales[Quantity] )
+
+Total Discount Amount =
+[Gross Sales (Pre-Discount)] - [Total Sales]
+
+Discount Impact % =                            // How much revenue was given away
+DIVIDE ( [Total Discount Amount], [Gross Sales (Pre-Discount)], 0 )
+
+
+// ------------------------------------------------------------
+// 6. FORMATTING NOTES (set in Power BI's measure format pane)
+// ------------------------------------------------------------
+// Total Sales, Total Profit, AOV, CLV  -> Currency, $#,##0
+// Profit Margin %, YoY %, MoM %, Discount Impact % -> Percentage, 0.0%
+// Total Orders, Total Customers, Repeat Customers -> Whole number, #,##0
