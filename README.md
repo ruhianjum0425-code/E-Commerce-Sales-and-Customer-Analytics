@@ -1,12 +1,15 @@
-# 🛒 E-Commerce Sales & Customer Analytics
+# E-Commerce Sales & Customer Analytics
 
 **A full-funnel analysis of sales performance, customer behavior, and retention for a mid-size online retailer — from raw transactional data to actionable business recommendations.**
+
+Author: **RuhiAnjum** . Tool:Python, Pandas, Numpy, Power BI, Jupyter Notebook, Git & Github
+Data:E-Commerce_Sales.CSV (12k rows)
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue) ![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458) ![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-11557c) ![Status](https://img.shields.io/badge/Status-Complete-success)
 
 ---
 
-## 📌 Project Objective
+## Project Objective
 
 Simulate the role of a data analyst embedded in an e-commerce company's growth team. The goal is to turn raw order-level data into a decision-ready story that answers four core business questions:
 
@@ -21,7 +24,7 @@ The project is designed to mirror a real analytics workflow: data generation/ing
 
 ---
 
-## 🧰 Tools & Tech Stack
+##  Tools & Tech Stack
 
 | Purpose | Tool |
 |---|---|
@@ -33,7 +36,7 @@ The project is designed to mirror a real analytics workflow: data generation/ing
 
 ---
 
-## 🗂️ Project Structure
+##  Project Structure
 
 ```
 ecommerce_project/
@@ -61,7 +64,7 @@ ecommerce_project/
 
 ---
 
-## 🔬 Methodology
+##  Methodology
 
 **1. Data modeling.** Built a lightweight star schema — `customers`, `products`, `orders`, `order_items` — so revenue can always be traced from a line item back to a customer, product, channel, and region.
 
@@ -77,7 +80,7 @@ ecommerce_project/
 
 ---
 
-## 📊 Key KPIs (2024–2025, Delivered Orders Only)
+##  Key KPIs (2024–2025, Delivered Orders Only)
 
 | KPI | Value |
 |---|---|
@@ -95,7 +98,7 @@ ecommerce_project/
 
 ---
 
-## 📈 Major Findings
+##  Major Findings
 
 ### 1. Revenue grew steadily from launch, with a strong holiday effect
 ![Monthly Revenue Trend](charts/01_monthly_revenue_trend.png)
@@ -132,7 +135,7 @@ North America and Europe together account for the large majority of revenue, con
 
 ---
 
-## 💡 Business Recommendations
+##  Business Recommendations
 
 1. **Protect and expand the "Champions" segment first.** With ~19% of customers driving ~48% of revenue, a formal VIP program (early access, loyalty tiers, personalized outreach) will likely have a higher ROI than broad-based acquisition spend.
 
@@ -150,7 +153,7 @@ North America and Europe together account for the large majority of revenue, con
 
 ---
 
-## ⚠️ Limitations
+##  Limitations
 
 - **Synthetic data.** The dataset is generated, not observed. While it's built to mirror realistic e-commerce patterns (seasonality, loyalty skew, churn curves), it will not capture idiosyncrasies of any real business — a production version of this analysis should be re-run on actual transactional data.
 - **No customer acquisition cost (CAC) data.** Channel "performance" here is revenue-based only; without spend data per channel, true ROI/ROAS can't be calculated — only revenue efficiency per customer.
@@ -160,7 +163,7 @@ North America and Europe together account for the large majority of revenue, con
 
 ---
 
-## 🚀 Future Improvements
+## Future Improvements
 
 - Incorporate **marketing spend by channel** to compute true CAC, ROAS, and payback period.
 - Add a **predictive churn model** (e.g., logistic regression or gradient boosting on RFM + behavioral features) to proactively flag At-Risk customers before they lapse.
@@ -171,7 +174,7 @@ North America and Europe together account for the large majority of revenue, con
 
 ---
 
-## ▶️ How to Reproduce
+##  How to Reproduce
 
 ```bash
 pip install pandas numpy matplotlib
